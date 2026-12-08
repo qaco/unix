@@ -67,3 +67,13 @@ jobs:
             tmux -f ~/.tmux.conf list-keys -T copy-mode-vi | grep -q "xclip"
           fi
           tmux kill-session -t test
+
+      - name: tmux plugins test
+        shell: bash -il {0}
+        run: |
+          $SETUP_SCRIPT
+          tmux new-session -d -s test
+          tmux list-keys -T prefix C-s | grep -q "tmux-resurrect/scripts/save.sh"
+          tmux list-keys -T prefix C-r | grep -q "tmux-resurrect/scripts/restore.sh"
+          tmux show-option -gv status-right | grep -q "tmux-continuum/scripts/continuum_save.sh"
+          tmux kill-server
