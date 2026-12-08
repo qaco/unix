@@ -29,7 +29,7 @@ jobs:
         run: |
           if [[ "$RUNNER_OS" == "Linux" ]]; then
             sudo apt-get update
-            sudo apt-get install -y git cinnamon
+            sudo apt-get install -y git cinnamon dconf-cli
           elif [[ "$RUNNER_OS" == "macOS" ]]; then
             /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
             brew install bash git tmux
