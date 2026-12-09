@@ -31,7 +31,7 @@
         amend = commit --amend --no-edit
         pf = push --force
         rewind = "!f() { \
-          GIT_SEQUENCE_EDITOR=\"sed -i '1s/^pick/edit/'\" git rebase -i HEAD~${1:-2}; \
+          GIT_SEQUENCE_EDITOR=\"perl -pi -e 's/^pick/edit/ if $. == 1'\" git rebase -i HEAD~${1:-2}; \
         }; f"
 [help]
         autocorrect = 1
