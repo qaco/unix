@@ -85,5 +85,7 @@ export EDITOR="$VISUAL"
 
 [[ -f ~/.bash_aliases ]] && source ~/.bash_aliases
 [[ -f ~/.paths ]] && source ~/.paths
+# Machine-specific settings, kept out of the repository
+[[ -f ~/.bashrc.local ]] && source ~/.bashrc.local
 
 export DISABLE_AUTOUPDATER=1

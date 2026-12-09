@@ -47,6 +47,17 @@ jobs:
           source ~/.bashrc
           alias emacs-agenda >/dev/null 2>&1
 
+      - name: .bashrc.local test
+        if: runner.os == 'macOS'
+        shell: bash -eil {0}
+        run: |
+          $SETUP_SCRIPT
+          $SETUP_SCRIPT
+          # Rerunning the setup must not duplicate the line
+          [[ "$(grep -c SDKROOT ~/.bashrc.local)" == 1 ]]
+          source ~/.bashrc
+          [[ -d "$SDKROOT" ]]
+
       - name: .gitconfig test
         shell: bash -eil {0}
         run: |
