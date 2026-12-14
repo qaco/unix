@@ -21,6 +21,21 @@ alias pdflatex='pdflatex -halt-on-error'
 alias neofetch='neofetch --gtk3 off --disable memory uptime'
 alias emacs-agenda='ORG_HOME="$HOME" emacs -f org-agenda-list'
 alias emacs-gits='emacs -f magit-status'
-alias emacs-gitl='emacs -f magit-log'
+emacs-gitb() {
+    # A commit hash shows that commit, no argument HEAD; a PR
+    # number has fewer digits than a hash.
+    if [[ -z $1 || $1 =~ ^[0-9a-f]{7,40}$ ]]; then
+        emacs --eval "(progn (magit-show-commit \"${1:-HEAD}\") (delete-other-windows))"
+    else
+        # A PR number or branch shows the PR diff against its base branch.
+        local head base
+        read -r head base < <(gh pr view "$1" \
+            --json headRefName,baseRefName -q '.headRefName + " " + .baseRefName') || return
+        # The PR branches may not be fetched yet.
+        git fetch -q origin "$head" "$base" || return
+        # Three dots: only the PR changes, not those merged into base since.
+        emacs --eval "(progn (magit-diff-range \"origin/$base...origin/$head\") (delete-other-windows))"
+    fi
+}
 alias emacs-term='emacs -f multi-vterm'
 alias emacs-base='emacs -q -l ~/.emacs.d/standalone.el'
