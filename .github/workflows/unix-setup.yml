@@ -47,6 +47,18 @@ jobs:
           source ~/.bashrc
           alias emacs-agenda >/dev/null 2>&1
 
+      - name: emacs-gitb test
+        shell: bash -eil {0}
+        run: |
+          $SETUP_SCRIPT
+          source ~/.bashrc
+          function gh { echo "feature main"; }
+          function git { :; }
+          function emacs { echo "$*"; }
+          [[ "$(emacs-gitb 1)" == *'(magit-diff-range "origin/main...origin/feature")'* ]]
+          [[ "$(emacs-gitb 7ad0c26)" == *'(magit-show-commit "7ad0c26")'* ]]
+          [[ "$(emacs-gitb)" == *'(magit-show-commit "HEAD")'* ]]
+
       - name: .bashrc.local test
         if: runner.os == 'macOS'
         shell: bash -eil {0}
