@@ -21,21 +21,30 @@ alias pdflatex='pdflatex -halt-on-error'
 alias neofetch='neofetch --gtk3 off --disable memory uptime'
 alias emacs-agenda='ORG_HOME="$HOME" emacs -f org-agenda-list'
 alias emacs-gits='emacs -f magit-status'
+# Shows a commit, or the changes of a branch or PR since it left its base
+# (three-dot range: not the changes merged into the base since).
 emacs-gitb() {
-    # A commit hash shows that commit, no argument HEAD; a PR
-    # number has fewer digits than a hash.
-    if [[ -z $1 || $1 =~ ^[0-9a-f]{7,40}$ ]]; then
-        emacs --eval "(progn (magit-show-commit \"${1:-HEAD}\") (delete-other-windows))"
-    else
-        # A PR number or branch shows the PR diff against its base branch.
-        local head base
-        read -r head base < <(gh pr view "$1" \
-            --json headRefName,baseRefName -q '.headRefName + " " + .baseRefName') || return
+    local rev=${1:-HEAD} head base form
+    # A revision that is neither a branch nor a PR number (fewer digits than
+    # a hash) shows that commit: a hash, HEAD, HEAD~1 or a tag.
+    if [[ ! $rev =~ ^[0-9]{1,6}$ ]] \
+        && ! git show-ref -q --verify "refs/heads/$rev" \
+        && ! git show-ref -q --verify "refs/remotes/$rev" \
+        && git rev-parse -q --verify "$rev^{commit}" >/dev/null; then
+        form="(magit-show-commit \"$rev\")"
+    elif read -r head base < <(gh pr view "$rev" \
+        --json headRefName,baseRefName -q '.headRefName + " " + .baseRefName' 2>/dev/null); then
         # The PR branches may not be fetched yet.
         git fetch -q origin "$head" "$base" || return
-        # Three dots: only the PR changes, not those merged into base since.
-        emacs --eval "(progn (magit-diff-range \"origin/$base...origin/$head\") (delete-other-windows))"
+        form="(magit-diff-range \"origin/$base...origin/$head\")"
+    elif git rev-parse -q --verify "$rev^{commit}" >/dev/null; then
+        # A branch without a PR is compared with the remote default branch.
+        form="(magit-diff-range \"origin/HEAD...$rev\")"
+    else
+        echo "emacs-gitb: $rev: not a commit, a branch or a PR" >&2
+        return 1
     fi
+    emacs --eval "(progn $form (delete-other-windows))"
 }
 alias emacs-term='emacs -f multi-vterm'
 alias emacs-base='emacs -q -l ~/.emacs.d/standalone.el'
