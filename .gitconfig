@@ -6,6 +6,8 @@
         commitEncoding = utf-8
 [core]
         pager = less -R
+        fsmonitor = true
+        untrackedCache = true
 [diff]
         algorithm = histogram
         wordRegex = [^[:space:]]+
